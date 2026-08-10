@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d0d0d">
+<title>Дороги Ростовской области — СКДФ</title>
+<style>
+:root{
+  color-scheme:dark;
+  --page:#0d0d0d; --surface:#1a1a19; --surface-2:#222221;
+  --ink:#ffffff; --sec:#c3c2b7; --muted:#898781;
+  --grid:#2c2c2a; --baseline:#383835; --border:rgba(255,255,255,.10);
+  --blue:#3987e5; --blue-dim:#1c5cab; --blue-wash:rgba(57,135,229,.10);
+  --good:#0ca30c; --warn:#fab219; --crit:#d03b3b; --serious:#ec835a;
+  --delta-bad:#e66767;
+  --ease:cubic-bezier(.22,.61,.36,1);
+  --labw:256px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--page); color:var(--ink);
+  font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding-bottom:48px;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+a{color:var(--blue)}
+
+/* ---------- шапка ---------- */
+header{padding:30px 0 6px}
+.kicker{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:clamp(21px,4.4vw,27px);font-weight:650;letter-spacing:-.01em;margin:6px 0 8px}
+.subtitle{color:var(--sec);font-size:14px;max-width:640px}
+.stamps{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.stamp{font-size:12.5px;color:var(--sec);background:var(--surface);border:1px solid var(--border);
+  border-radius:999px;padding:4px 11px;white-space:nowrap}
+.stamp b{color:var(--ink);font-weight:600}
+
+/* ---------- вкладки ---------- */
+.tabs{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--page) 86%,transparent);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  margin-top:18px;border-bottom:1px solid var(--border)}
+.tabs-inner{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs-inner::-webkit-scrollbar{display:none}
+.tab{appearance:none;background:none;border:0;color:var(--sec);font:inherit;font-size:14px;
+  padding:12px 14px 10px;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;
+  display:flex;align-items:center;gap:7px}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);font-weight:600;border-bottom-color:var(--blue)}
+.tab .cnt{font-size:11.5px;font-weight:600;color:var(--page);background:var(--crit);
+  border-radius:999px;padding:1px 7px;line-height:1.5}
+.tab:focus-visible,.chip:focus-visible,button:focus-visible,[tabindex="0"]:focus-visible,input:focus-visible,th.sortable:focus-visible{
+  outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
+
+/* ---------- панели / карточки ---------- */
+.panel{padding-top:22px}
+.panel[hidden]{display:none}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:20px 22px;margin-bottom:18px}
+.card h2{font-size:16px;font-weight:640;letter-spacing:-.005em}
+.card .sub{color:var(--muted);font-size:13px;margin:3px 0 0}
+.card-head{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:16px}
+
+/* появление */
+.reveal{opacity:0;transform:translateY(10px)}
+.on .reveal{opacity:1;transform:none;transition:opacity .55s var(--ease) var(--d,0s),transform .55s var(--ease) var(--d,0s)}
+
+/* ---------- KPI ---------- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px;margin:18px 0 20px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px 18px 14px;
+  display:flex;flex-direction:column;gap:5px;min-width:0}
+.kpi .lab{font-size:12.5px;color:var(--sec)}
+.kpi .val{font-size:clamp(27px,3.4vw,34px);font-weight:650;letter-spacing:-.015em;line-height:1.1}
+.kpi .val small{font-size:.5em;font-weight:500;color:var(--sec);letter-spacing:0}
+.kpi .note{font-size:12px;color:var(--muted)}
+.delta{font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:4px;width:fit-content}
+.delta.up{color:var(--good)}.delta.down{color:var(--delta-bad)}.delta.flat{color:var(--muted)}
+
+/* ---------- легенда ---------- */
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--sec)}
+.lg{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.sw{width:10px;height:10px;border-radius:3px;flex:none}
+.lg .ic{font-size:11px;line-height:1}
+
+/* ---------- стек зон ---------- */
+.zrow{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:center;margin:13px 0}
+.zlab{font-size:13px;color:var(--sec);text-align:right}
+.ztrack{display:flex;gap:2px;height:22px;border-radius:5px;overflow:hidden}
+.zseg{height:100%;display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:600;min-width:0;flex-basis:0;flex-grow:0;
+  transition:flex-grow .8s var(--ease) var(--d,0s);cursor:default}
+.zseg span{opacity:0;transition:opacity .4s ease .75s}
+.on .zseg span{opacity:1}
+
+/* ---------- бар-чарты ---------- */
+.brow{display:grid;grid-template-columns:var(--labw) 1fr;gap:12px;align-items:center;min-height:29px;margin:7px 0;border-radius:6px}
+.blab{font-size:13px;color:var(--sec);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blab small{color:var(--muted);font-size:11.5px}
+.btrack{position:relative;display:flex;align-items:center;min-height:29px;cursor:default}
+.bfill{height:18px;border-radius:0 4px 4px 0;background:var(--blue);width:0;
+  transition:width .65s var(--ease) var(--d,0s);flex:none}
+.bval{margin-left:8px;font-size:13px;font-weight:600;white-space:nowrap;opacity:0;transition:opacity .4s ease calc(var(--d,0s) + .45s)}
+.bval small{color:var(--muted);font-weight:500}
+.on .bval{opacity:1}
+.brow:hover,.brow:focus-visible,.drow:hover,.drow:focus-visible{background:var(--surface-2)}
+
+/* ---------- гантели ---------- */
+.drow{display:grid;grid-template-columns:var(--labw) 1fr 86px;gap:12px;align-items:center;min-height:32px;margin:7px 0;border-radius:6px}
+.dtrack{position:relative;height:32px;cursor:default}
+.drail{position:absolute;left:0;right:0;top:50%;height:1px;background:var(--grid)}
+.dconn{position:absolute;top:50%;height:2px;transform:translateY(-50%);background:var(--blue-dim);
+  width:0;transition:width .6s var(--ease) var(--d,0s)}
+.dot{position:absolute;top:50%;transform:translate(-50%,-50%) scale(0);border-radius:50%;
+  box-shadow:0 0 0 2px var(--surface);transition:transform .45s var(--ease)}
+.dot.a{width:10px;height:10px;background:var(--blue-dim);transition-delay:var(--d,0s)}
+.dot.b{width:13px;height:13px;background:var(--blue);transition-delay:calc(var(--d,0s) + .35s)}
+.on .dot{transform:translate(-50%,-50%) scale(1)}
+.dend{position:absolute;top:50%;transform:translateY(-50%);font-size:12.5px;font-weight:600;
+  margin-left:10px;white-space:nowrap;opacity:0;transition:opacity .4s ease calc(var(--d,0s) + .5s)}
+.on .dend{opacity:1}
+.ddelta{font-size:12.5px;font-weight:600;color:var(--good);text-align:right;white-space:nowrap}
+
+/* ---------- линия (хронология) ---------- */
+.spark{width:100%;height:150px;display:block}
+.spark .ln{fill:none;stroke:var(--blue);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.spark .ar{fill:var(--blue-wash)}
+.spark .gr{stroke:var(--grid);stroke-width:1}
+.spark text{fill:var(--muted);font-size:11px}
+.spark .end{fill:var(--ink);font-size:12px;font-weight:600}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+
+/* ---------- внимание ---------- */
+.att-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.att{border-left:3px solid var(--c,var(--muted));border-radius:16px;background:var(--surface);
+  border-top:1px solid var(--border);border-right:1px solid var(--border);border-bottom:1px solid var(--border);
+  padding:16px 18px}
+.att h3{font-size:14px;font-weight:640;display:flex;align-items:center;gap:8px}
+.att h3 .ic{color:var(--c);font-size:15px}
+.att .big{font-size:26px;font-weight:650;margin:6px 0 2px}
+.att .big small{font-size:13px;color:var(--sec);font-weight:500}
+.att .desc{font-size:12.5px;color:var(--muted);margin-bottom:10px}
+.att ul{list-style:none;font-size:13px}
+.att li{display:flex;justify-content:space-between;gap:10px;padding:4.5px 0;border-top:1px solid var(--border)}
+.att li .n{color:var(--sec);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.att li .v{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.att li .v small{color:var(--muted);font-weight:500}
+.att .more{font-size:12px;color:var(--muted);padding-top:6px}
+
+/* сводка-«светофор» на обзоре */
+.flags{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.flag{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--sec);
+  background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:7px 12px;cursor:pointer}
+.flag b{color:var(--ink)}
+.flag .ic{color:var(--c);font-size:13px}
+.flag:hover{background:var(--surface-2)}
+
+/* ---------- таблица ---------- */
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.chip{appearance:none;font:inherit;font-size:13px;color:var(--sec);background:var(--surface);
+  border:1px solid var(--border);border-radius:999px;padding:6px 13px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.chip .ic{font-size:11px}
+.chip:hover{color:var(--ink)}
+.chip[aria-pressed="true"]{color:var(--ink);border-color:var(--blue);background:var(--blue-wash);font-weight:600}
+.search{flex:1;min-width:180px;max-width:320px;margin-left:auto}
+.search input{width:100%;font:inherit;font-size:13.5px;color:var(--ink);background:var(--surface);
+  border:1px solid var(--border);border-radius:10px;padding:7px 12px}
+.search input::placeholder{color:var(--muted)}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:680px}
+thead th{position:sticky;top:0;background:var(--surface-2);color:var(--sec);font-size:12px;font-weight:600;
+  text-align:right;padding:9px 10px;white-space:nowrap;user-select:none}
+thead th:first-child{text-align:left}
+th.sortable{cursor:pointer}
+th.sortable:hover{color:var(--ink)}
+th .arr{font-size:9px;margin-left:2px}
+tbody td{padding:8px 10px;border-top:1px solid var(--border);text-align:right;white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+tbody td:first-child{text-align:left;max-width:300px;overflow:hidden;text-overflow:ellipsis}
+tbody tr:hover{background:var(--surface-2)}
+.zchip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;
+  border-radius:999px;padding:2px 9px;background:var(--surface-2)}
+.zchip .ic{font-size:10px}
+.meter{display:inline-block;width:62px;height:6px;border-radius:3px;background:var(--grid);
+  overflow:hidden;vertical-align:middle;margin-left:8px}
+.meter i{display:block;height:100%;border-radius:3px}
+.tag{font-size:10.5px;font-weight:600;letter-spacing:.03em;color:var(--muted);
+  border:1px solid var(--border);border-radius:5px;padding:1px 5px;margin-left:6px;vertical-align:1px}
+td .dneg{color:var(--delta-bad);font-weight:600}
+td .dpos{color:var(--good);font-weight:600}
+td .dzero{color:var(--muted)}
+
+/* ---------- тултип ---------- */
+#tip{position:fixed;z-index:99;pointer-events:none;background:var(--surface-2);
+  border:1px solid var(--border);border-radius:10px;padding:10px 12px;max-width:290px;
+  box-shadow:0 8px 28px rgba(0,0,0,.5);opacity:0;transition:opacity .12s ease}
+#tip.show{opacity:1}
+#tip .t{font-size:12px;color:var(--sec);margin-bottom:6px;line-height:1.35}
+#tip .r{display:flex;justify-content:space-between;gap:16px;font-size:12.5px;padding:1.5px 0}
+#tip .r .k{color:var(--sec);display:flex;align-items:center;gap:6px}
+#tip .r .k i{width:9px;height:2.5px;border-radius:2px;display:inline-block}
+#tip .r .v{font-weight:650;font-variant-numeric:tabular-nums}
+
+footer{margin-top:26px;color:var(--muted);font-size:12.5px;line-height:1.7}
+footer .ok{color:var(--good)}
+
+@media (max-width:640px){
+  :root{--labw:1fr}
+  .wrap{padding:0 14px}
+  .card{padding:16px;border-radius:14px}
+  .brow{grid-template-columns:1fr;gap:3px;margin:10px 0}
+  .blab{text-align:left}
+  .drow{grid-template-columns:1fr 86px;gap:6px 10px;margin:12px 0}
+  .drow .dlab{grid-column:1 / -1;text-align:left}
+  .zrow{grid-template-columns:64px 1fr;gap:8px}
+  .att-grid,.duo{grid-template-columns:1fr}
+  .kpi .val{font-size:26px}
+  .search{max-width:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition-duration:.01ms !important;animation:none !important}
+  .reveal,.bval,.dend,.zseg span{opacity:1 !important;transform:none !important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker" id="kicker"></div>
+  <h1>Дороги Ростовской области в&nbsp;СКДФ</h1>
+  <p class="subtitle">Полнота данных, которые владельцы автодорог — муниципалитеты и&nbsp;поселения — вносят в&nbsp;систему ФКУ&nbsp;«Росдормониторинг»</p>
+  <div class="stamps" id="stamps"></div>
+</header>
+
+<nav class="tabs" aria-label="Разделы">
+  <div class="wrap tabs-inner" role="tablist" id="tablist"></div>
+</nav>
+
+<main>
+  <!-- ОБЗОР -->
+  <section class="panel" id="p-overview" role="tabpanel" aria-labelledby="t-overview">
+    <div class="kpis" id="kpis"></div>
+
+    <div class="card reveal" style="--d:.25s">
+      <div class="card-head">
+        <div><h2>Зоны заполненности</h2>
+          <p class="sub">Владельцы дорог по доле объектов с заполненными доп. атрибутами</p></div>
+        <div class="legend" id="zlegend"></div>
+      </div>
+      <div id="zones"></div>
+    </div>
+
+    <div class="card reveal" style="--d:.35s">
+      <div class="card-head">
+        <div><h2>Где больше всего незаполненных объектов</h2>
+          <p class="sub">Дороги, внесённые без полного набора доп. атрибутов, — основной объём недоработки</p></div>
+      </div>
+      <div id="unfilled"></div>
+    </div>
+
+    <div class="card reveal" style="--d:.45s">
+      <div class="card-head"><div><h2>Сигналы</h2>
+        <p class="sub">Что требует внимания — подробности во вкладке «Требует внимания»</p></div></div>
+      <div class="flags" id="flags"></div>
+    </div>
+  </section>
+
+  <!-- ДИНАМИКА -->
+  <section class="panel" id="p-dynamics" role="tabpanel" aria-labelledby="t-dynamics" hidden>
+    <div class="card reveal">
+      <div class="card-head">
+        <div><h2>Рывок по заполненности</h2><p class="sub" id="dumb-sub"></p></div>
+        <div class="legend" id="dlegend"></div>
+      </div>
+      <div id="dumbbells"></div>
+    </div>
+    <div class="card reveal" style="--d:.15s">
+      <div class="card-head"><div><h2>Прирост внесённых объектов</h2>
+        <p class="sub" id="growth-sub"></p></div></div>
+      <div id="growth"></div>
+    </div>
+    <div class="card reveal" style="--d:.25s" id="history-card" hidden>
+      <div class="card-head"><div><h2>Хронология</h2>
+        <p class="sub">Сводные показатели по всем срезам отчёта</p></div></div>
+      <div class="duo" id="history"></div>
+    </div>
+  </section>
+
+  <!-- ВЛАДЕЛЬЦЫ -->
+  <section class="panel" id="p-table" role="tabpanel" aria-labelledby="t-table" hidden>
+    <div class="card reveal">
+      <div class="card-head">
+        <div><h2 id="tbl-title"></h2>
+        <p class="sub">Клик по заголовку — сортировка. По умолчанию: проблемные сверху</p></div>
+      </div>
+      <div class="controls" id="tbl-controls"></div>
+      <div class="tbl-wrap"><table id="tbl">
+        <thead></thead><tbody></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- ВНИМАНИЕ -->
+  <section class="panel" id="p-attention" role="tabpanel" aria-labelledby="t-attention" hidden>
+    <div class="att-grid" id="attention"></div>
+  </section>
+</main>
+
+<footer>
+  <div id="src"></div>
+  <div id="check"></div>
+</footer>
+
+</div>
+<div id="tip" role="tooltip" aria-hidden="true"></div>
+
+<script>
+const DATA={"region":"Ростовская область","source":"СКДФ · ФКУ «Росдормониторинг»","generated":"10.08.2026 12:31 МСК","dates":["2026-05-25","2026-08-10"],"labels":["25.05.2026","10.08.2026"],"cur":{"date":"2026-08-10","label":"10.08.2026","odi":16389,"filled":14212,"wpct":86.72,"upd":196,"km":26930.2,"owners":96,"zones":{"z100":68,"z80":10,"z50":7,"z0":11}},"prev":{"date":"2026-05-25","label":"25.05.2026","odi":15688,"filled":12153,"wpct":77.47,"upd":298,"km":26483.9,"owners":95,"zones":{"z100":57,"z80":11,"z50":12,"z0":15}},"days_between":77,"history":[{"date":"2026-05-25","label":"25.05.2026","odi":15688,"filled":12153,"wpct":77.47,"upd":298,"km":26483.9,"owners":95,"zones":{"z100":57,"z80":11,"z50":12,"z0":15}},{"date":"2026-08-10","label":"10.08.2026","odi":16389,"filled":14212,"wpct":86.72,"upd":196,"km":26930.2,"owners":96,"zones":{"z100":68,"z80":10,"z50":7,"z0":11}}],"entities":[{"inn":"6140014967","name":"Азовский район","full":"АДМИНИСТРАЦИЯ АЗОВСКОГО РАЙОНА Ростовской области","kind":"мун","odi":1,"filled":1,"pct":100.0,"unfilled":0,"upd":1,"km":7.4,"zone":"z100","prev":{"odi":1,"filled":1,"pct":100.0,"upd":1,"km":7.4},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6138006729","name":"Алексеево-лозовское СП","full":"АДМИНИСТРАЦИЯ МУНИЦИПАЛЬНОГО ОБРАЗОВАНИЯ \"АЛЕКСЕЕВО-ЛОЗОВСКОЕ СЕЛЬСКОЕ ПОСЕЛЕНИЕ\"","kind":"мун","odi":1,"filled":1,"pct":100.0,"unfilled":0,"upd":0,"km":0.3,"zone":"z100","prev":{"odi":1,"filled":1,"pct":100.0,"upd":0,"km":0.3},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6148005890","name":"Красносулинский район","full":"Администрация Красносулинского района Ростовской области","kind":"мун","odi":232,"filled":232,"pct":100.0,"unfilled":0,"upd":0,"km":544.6,"zone":"z100","prev":{"odi":232,"filled":180,"pct":77.59,"upd":0,"km":544.5},"d_odi":0,"d_filled":52,"d_pct":22.41,"d_upd":0,"d_km":0.1,"stagnant":false},{"inn":"6149004931","name":"Миллеровский район","full":"Администрации Миллеровского района Ростовской области","kind":"мун","odi":3,"filled":3,"pct":100.0,"unfilled":0,"upd":0,"km":221.9,"zone":"z100","prev":{"odi":3,"filled":3,"pct":100.0,"upd":0,"km":221.9},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6102021522","name":"Аксайское ГП","full":"Администрация Аксайского городского поселения","kind":"мун","odi":2,"filled":2,"pct":100.0,"unfilled":0,"upd":2,"km":42.4,"zone":"z100","prev":{"odi":2,"filled":2,"pct":100.0,"upd":2,"km":42.4},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6103003220","name":"Багаевский район","full":"Администрация Багаевского района Ростовской области","kind":"мун","odi":393,"filled":49,"pct":12.47,"unfilled":344,"upd":5,"km":326.8,"zone":"z0","prev":{"odi":393,"filled":49,"pct":12.47,"upd":5,"km":326.8},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":true},{"inn":"6142019375","name":"Белокалитвинское ГП","full":"Администрация Белокалитвинского городского поселения Ростовская область","kind":"мун","odi":236,"filled":129,"pct":54.66,"unfilled":107,"upd":19,"km":108.8,"zone":"z50","prev":{"odi":236,"filled":129,"pct":54.66,"upd":19,"km":108.8},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":true},{"inn":"6142005365","name":"Белокалитвинский район","full":"Администрация Белокалитвинского района Ростовской области","kind":"мун","odi":64,"filled":64,"pct":100.0,"unfilled":0,"upd":5,"km":244.7,"zone":"z100","prev":{"odi":64,"filled":64,"pct":100.0,"upd":5,"km":244.7},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6142019382","name":"Богураевское СП","full":"Администрация Богураевского Сельского Поселения Ростовской области","kind":"мун","odi":49,"filled":49,"pct":100.0,"unfilled":0,"upd":0,"km":31.8,"zone":"z100","prev":{"odi":49,"filled":49,"pct":100.0,"upd":0,"km":31.8},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6104002620","name":"Боковский район","full":"Администрация Боковского района","kind":"мун","odi":161,"filled":161,"pct":100.0,"unfilled":0,"upd":0,"km":215.3,"zone":"z100","prev":{"odi":161,"filled":161,"pct":100.0,"upd":0,"km":215.3},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6149010614","name":"Верхнеталовское СП (Миллеровский р-н)","full":"Администрация Верхнеталовского сельского поселения Миллеровского района Ростовской области","kind":"мун","odi":1,"filled":0,"pct":0.0,"unfilled":1,"upd":1,"km":0.0,"zone":"z0","prev":{"odi":1,"filled":0,"pct":0.0,"upd":1,"km":0.0},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":true},{"inn":"6106002697","name":"Веселовский район","full":"Администрация Веселовского района Ростовской области","kind":"мун","odi":286,"filled":286,"pct":100.0,"unfilled":0,"upd":0,"km":299.8,"zone":"z100","prev":{"odi":244,"filled":81,"pct":33.2,"upd":0,"km":242.6},"d_odi":42,"d_filled":205,"d_pct":66.8,"d_upd":0,"d_km":57.3,"stagnant":false},{"inn":"6107004023","name":"Волгодонский район","full":"Администрация Волгодонского района Ростовской области","kind":"мун","odi":6,"filled":4,"pct":66.67,"unfilled":2,"upd":0,"km":25.2,"zone":"z50","prev":{"odi":6,"filled":4,"pct":66.67,"upd":0,"km":25.2},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":true},{"inn":"6114009030","name":"Глубокинское ГП","full":"Администрация Глубокинского городского поселения Ростовской области","kind":"мун","odi":2,"filled":2,"pct":100.0,"unfilled":0,"upd":1,"km":5.3,"zone":"z100","prev":{"odi":2,"filled":2,"pct":100.0,"upd":1,"km":5.3},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6148555911","name":"Горненское ГП (Красносулинский р-н)","full":"Администрация Горненского городского поселения Красносулинский район Ростовская обл","kind":"мун","odi":20,"filled":20,"pct":100.0,"unfilled":0,"upd":0,"km":14.8,"zone":"z100","prev":{"odi":20,"filled":20,"pct":100.0,"upd":0,"km":14.8},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6142019488","name":"Горняцкое СП","full":"Администрация Горняцкого сельского поселения","kind":"мун","odi":132,"filled":132,"pct":100.0,"unfilled":0,"upd":0,"km":68.2,"zone":"z100","prev":{"odi":132,"filled":132,"pct":100.0,"upd":0,"km":68.2},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6142019505","name":"Грушево-Дубовское СП","full":"Администрация Грушево-Дубовского сельского поселения","kind":"мун","odi":26,"filled":26,"pct":100.0,"unfilled":0,"upd":0,"km":49.1,"zone":"z100","prev":{"odi":26,"filled":26,"pct":100.0,"upd":0,"km":49.1},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6108004298","name":"Дубовский район","full":"Администрация Дубовского района Ростовской области","kind":"мун","odi":256,"filled":256,"pct":100.0,"unfilled":0,"upd":0,"km":301.0,"zone":"z100","prev":{"odi":256,"filled":256,"pct":100.0,"upd":0,"km":301.0},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6109001268","name":"Егорлыкский район","full":"Администрация Егорлыкского района","kind":"мун","odi":56,"filled":41,"pct":73.21,"unfilled":15,"upd":1,"km":106.9,"zone":"z50","prev":{"odi":48,"filled":33,"pct":68.75,"upd":0,"km":98.5},"d_odi":8,"d_filled":8,"d_pct":4.46,"d_upd":1,"d_km":8.4,"stagnant":false},{"inn":"6110000195","name":"Заветинский район","full":"Администрация Заветинского района Ростовской области","kind":"мун","odi":129,"filled":129,"pct":100.0,"unfilled":0,"upd":0,"km":114.2,"zone":"z100","prev":{"odi":129,"filled":129,"pct":100.0,"upd":0,"km":114.2},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6111981906","name":"Зерноградское ГП (Зерноградский р-н)","full":"Администрация Зерноградского городского поселения Зерноградского района Ростовской области","kind":"мун","odi":154,"filled":151,"pct":98.05,"unfilled":3,"upd":0,"km":145.9,"zone":"z80","prev":{"odi":154,"filled":151,"pct":98.05,"upd":0,"km":145.9},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":true},{"inn":"6112004759","name":"Зимовниковский район","full":"Администрация Зимовниковского района Ростовской области","kind":"мун","odi":269,"filled":269,"pct":100.0,"unfilled":0,"upd":0,"km":423.8,"zone":"z100","prev":{"odi":199,"filled":199,"pct":100.0,"upd":0,"km":338.9},"d_odi":70,"d_filled":70,"d_pct":0.0,"d_upd":0,"d_km":84.9,"stagnant":false},{"inn":"6142019470","name":"Ильинское СП","full":"Администрация Ильинского сельского поселения","kind":"мун","odi":65,"filled":65,"pct":100.0,"unfilled":0,"upd":6,"km":40.9,"zone":"z100","prev":{"odi":65,"filled":65,"pct":100.0,"upd":6,"km":40.9},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6114003736","name":"Каменский район","full":"Администрация Каменского района Ростовская область","kind":"мун","odi":46,"filled":46,"pct":100.0,"unfilled":0,"upd":1,"km":207.0,"zone":"z100","prev":{"odi":46,"filled":46,"pct":100.0,"upd":1,"km":207.0},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6115005550","name":"Кашарский район","full":"Администрация Кашарского района Ростовской области","kind":"мун","odi":52,"filled":52,"pct":100.0,"unfilled":0,"upd":0,"km":559.4,"zone":"z100","prev":{"odi":52,"filled":52,"pct":100.0,"upd":0,"km":559.4},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6142019390","name":"Коксовское СП","full":"Администрация Коксовского сельского поселения","kind":"мун","odi":121,"filled":121,"pct":100.0,"unfilled":0,"upd":4,"km":69.4,"zone":"z100","prev":{"odi":121,"filled":121,"pct":100.0,"upd":4,"km":69.4},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6116004140","name":"Константиновский район","full":"Администрация Константиновского района Ростовой области","kind":"мун","odi":4,"filled":2,"pct":50.0,"unfilled":2,"upd":1,"km":13.6,"zone":"z50","prev":{"odi":4,"filled":2,"pct":50.0,"upd":1,"km":13.6},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":true},{"inn":"6129005768","name":"Кормовское СП (Ремонтненский р-н)","full":"Администрация Кормовского сельского поселения Ремонтненского района Ростовской области","kind":"мун","odi":1,"filled":1,"pct":100.0,"unfilled":0,"upd":0,"km":0.9,"zone":"z100","prev":null,"new":true,"stagnant":false},{"inn":"6114008928","name":"Красновское СП (Каменский р-н)","full":"Администрация Красновского сельского поселения Каменского района Ростовской области","kind":"мун","odi":1,"filled":0,"pct":0.0,"unfilled":1,"upd":1,"km":3.3,"zone":"z0","prev":{"odi":1,"filled":0,"pct":0.0,"upd":1,"km":3.3},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":true},{"inn":"6142019495","name":"Краснодонецкое СП","full":"Администрация Краснодонецкого сельского поселения","kind":"мун","odi":42,"filled":42,"pct":100.0,"unfilled":0,"upd":0,"km":50.3,"zone":"z100","prev":{"odi":42,"filled":42,"pct":100.0,"upd":0,"km":50.3},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6125023685","name":"Краснокутское СП (Октябрьский р-н)","full":"Администрация Краснокутского сельского поселения Октябрьского района Ростовской области","kind":"мун","odi":1,"filled":1,"pct":100.0,"unfilled":0,"upd":1,"km":11.7,"zone":"z100","prev":{"odi":1,"filled":1,"pct":100.0,"upd":1,"km":11.7},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6148555982","name":"Красносулинское ГП","full":"Администрация Красносулинского городского поселения Ростовской области","kind":"мун","odi":246,"filled":246,"pct":100.0,"unfilled":0,"upd":3,"km":175.1,"zone":"z100","prev":{"odi":246,"filled":246,"pct":100.0,"upd":3,"km":175.1},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6101035829","name":"Кугейское СП","full":"Администрация Кугейского Сельского Поселения","kind":"мун","odi":2,"filled":2,"pct":100.0,"unfilled":0,"upd":2,"km":2.5,"zone":"z100","prev":{"odi":2,"filled":2,"pct":100.0,"upd":2,"km":2.5},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6117001261","name":"Куйбышевский район","full":"Администрация Куйбышевского района Ростовской области","kind":"мун","odi":163,"filled":163,"pct":100.0,"unfilled":0,"upd":0,"km":214.4,"zone":"z100","prev":{"odi":163,"filled":163,"pct":100.0,"upd":0,"km":214.4},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6142019512","name":"Литвиновское СП","full":"Администрация Литвиновского сельского поселения","kind":"мун","odi":52,"filled":52,"pct":100.0,"unfilled":0,"upd":0,"km":36.2,"zone":"z100","prev":{"odi":52,"filled":52,"pct":100.0,"upd":0,"km":36.2},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6118005526","name":"Мартыновский район","full":"Администрация Мартыновского района Ростовской области","kind":"мун","odi":361,"filled":294,"pct":81.44,"unfilled":67,"upd":0,"km":367.1,"zone":"z80","prev":{"odi":361,"filled":107,"pct":29.64,"upd":0,"km":367.1},"d_odi":0,"d_filled":187,"d_pct":51.8,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6119003088","name":"Матвеево-Курганский район","full":"Администрация Матвеево-Курганского района Ростовская область","kind":"мун","odi":122,"filled":96,"pct":78.69,"unfilled":26,"upd":7,"km":157.0,"zone":"z50","prev":{"odi":78,"filled":52,"pct":66.67,"upd":7,"km":105.2},"d_odi":44,"d_filled":44,"d_pct":12.02,"d_upd":0,"d_km":51.8,"stagnant":false},{"inn":"6149010660","name":"Миллеровское ГП","full":"Администрация Миллеровского городского поселения Ростовской области","kind":"мун","odi":71,"filled":16,"pct":22.54,"unfilled":55,"upd":0,"km":45.1,"zone":"z0","prev":{"odi":71,"filled":16,"pct":22.54,"upd":0,"km":45.1},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":true},{"inn":"6120002226","name":"Милютинский район","full":"Администрация Милютинского района Ростовской области","kind":"мун","odi":98,"filled":98,"pct":100.0,"unfilled":0,"upd":0,"km":136.9,"zone":"z100","prev":{"odi":98,"filled":98,"pct":100.0,"upd":0,"km":136.9},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6122003673","name":"Мясниковский район","full":"Администрация Мясниковского района","kind":"мун","odi":404,"filled":404,"pct":100.0,"unfilled":0,"upd":0,"km":391.8,"zone":"z100","prev":{"odi":404,"filled":404,"pct":100.0,"upd":0,"km":391.8},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6123003556","name":"Неклиновский район","full":"Администрация Неклиновского района","kind":"мун","odi":780,"filled":253,"pct":32.44,"unfilled":527,"upd":94,"km":791.2,"zone":"z0","prev":{"odi":780,"filled":251,"pct":32.18,"upd":94,"km":791.2},"d_odi":0,"d_filled":2,"d_pct":0.26,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6142019350","name":"Нижнепоповское СП","full":"Администрация Нижнепоповского сельского  поселения","kind":"мун","odi":86,"filled":86,"pct":100.0,"unfilled":0,"upd":4,"km":44.4,"zone":"z100","prev":{"odi":86,"filled":86,"pct":100.0,"upd":4,"km":44.4},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6124001329","name":"Обливский район","full":"Администрация Обливского района","kind":"мун","odi":25,"filled":24,"pct":96.0,"unfilled":1,"upd":1,"km":113.8,"zone":"z80","prev":{"odi":25,"filled":24,"pct":96.0,"upd":1,"km":113.8},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":true},{"inn":"6125011930","name":"Октябрьский район","full":"Администрация Октябрьского района Ростовской области","kind":"мун","odi":616,"filled":296,"pct":48.05,"unfilled":320,"upd":3,"km":761.1,"zone":"z0","prev":{"odi":612,"filled":292,"pct":47.71,"upd":3,"km":757.8},"d_odi":4,"d_filled":4,"d_pct":0.34,"d_upd":0,"d_km":3.3,"stagnant":false},{"inn":"6126003177","name":"Орловский район","full":"Администрация Орловского района  Ростовской области","kind":"мун","odi":229,"filled":229,"pct":100.0,"unfilled":0,"upd":0,"km":257.3,"zone":"z100","prev":{"odi":229,"filled":229,"pct":100.0,"upd":0,"km":257.3},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6127007618","name":"Песчанокопский район","full":"Администрация Песчанокопского района","kind":"мун","odi":325,"filled":325,"pct":100.0,"unfilled":0,"upd":0,"km":362.0,"zone":"z100","prev":{"odi":325,"filled":325,"pct":100.0,"upd":0,"km":362.0},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6114008981","name":"Пиховкинское СП","full":"Администрация Пиховкинского Сельского Поселения","kind":"мун","odi":1,"filled":1,"pct":100.0,"unfilled":0,"upd":1,"km":16.2,"zone":"z100","prev":{"odi":1,"filled":1,"pct":100.0,"upd":1,"km":16.2},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6128008893","name":"Пролетарское ГП","full":"Администрация Пролетарского городского поселения Ростовской области","kind":"мун","odi":134,"filled":134,"pct":100.0,"unfilled":0,"upd":0,"km":77.9,"zone":"z100","prev":{"odi":134,"filled":134,"pct":100.0,"upd":0,"km":77.9},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6128004754","name":"Пролетарский район","full":"Администрация Пролетарского района","kind":"мун","odi":184,"filled":182,"pct":98.91,"unfilled":2,"upd":0,"km":257.3,"zone":"z80","prev":{"odi":184,"filled":182,"pct":98.91,"upd":0,"km":257.3},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":true},{"inn":"6129000505","name":"Ремонтненский район","full":"Администрация Ремонтненского района Ростовской области","kind":"мун","odi":183,"filled":183,"pct":100.0,"unfilled":0,"upd":0,"km":181.1,"zone":"z100","prev":{"odi":180,"filled":115,"pct":63.89,"upd":1,"km":179.7},"d_odi":3,"d_filled":68,"d_pct":36.11,"d_upd":-1,"d_km":1.5,"stagnant":false},{"inn":"6130002377","name":"Родионово-Несветайский район","full":"Администрация Родионово-Несветайского района","kind":"мун","odi":473,"filled":473,"pct":100.0,"unfilled":0,"upd":0,"km":337.1,"zone":"z100","prev":{"odi":473,"filled":473,"pct":100.0,"upd":0,"km":337.1},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6142019368","name":"Рудаковское СП","full":"Администрация Рудаковского сельского поселения","kind":"мун","odi":8,"filled":8,"pct":100.0,"unfilled":0,"upd":0,"km":6.7,"zone":"z100","prev":{"odi":8,"filled":8,"pct":100.0,"upd":0,"km":6.7},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6153023616","name":"Сальское ГП","full":"Администрация Сальского городского поселения Ростовской области","kind":"мун","odi":51,"filled":51,"pct":100.0,"unfilled":0,"upd":0,"km":94.9,"zone":"z100","prev":{"odi":40,"filled":40,"pct":100.0,"upd":0,"km":78.8},"d_odi":11,"d_filled":11,"d_pct":0.0,"d_upd":0,"d_km":16.1,"stagnant":false},{"inn":"6153908295","name":"Сальский район","full":"Администрация Сальского района","kind":"мун","odi":410,"filled":410,"pct":100.0,"unfilled":0,"upd":0,"km":417.7,"zone":"z100","prev":{"odi":410,"filled":410,"pct":100.0,"upd":0,"km":417.7},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6132009402","name":"Семикаракорское ГП","full":"Администрация Семикаракорского городского поселения Ростовской области","kind":"мун","odi":10,"filled":10,"pct":100.0,"unfilled":0,"upd":0,"km":30.2,"zone":"z100","prev":{"odi":10,"filled":10,"pct":100.0,"upd":0,"km":30.2},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6142019520","name":"Синегорское СП","full":"Администрация Синегорского сельского поселения","kind":"мун","odi":45,"filled":45,"pct":100.0,"unfilled":0,"upd":0,"km":33.6,"zone":"z100","prev":{"odi":45,"filled":45,"pct":100.0,"upd":0,"km":33.6},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6133002150","name":"Тарасовский район","full":"Администрация Тарасовского района","kind":"мун","odi":197,"filled":112,"pct":56.85,"unfilled":85,"upd":0,"km":367.9,"zone":"z50","prev":{"odi":197,"filled":112,"pct":56.85,"upd":0,"km":367.9},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":true},{"inn":"6134005509","name":"Тацинский район","full":"Администрация Тацинского района","kind":"мун","odi":513,"filled":203,"pct":39.57,"unfilled":310,"upd":0,"km":531.9,"zone":"z0","prev":{"odi":513,"filled":166,"pct":32.36,"upd":0,"km":531.9},"d_odi":0,"d_filled":37,"d_pct":7.21,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6148555943","name":"Углеродовское ГП","full":"Администрация Углеродовского городского поселения","kind":"мун","odi":29,"filled":29,"pct":100.0,"unfilled":0,"upd":0,"km":16.2,"zone":"z100","prev":{"odi":29,"filled":29,"pct":100.0,"upd":0,"km":16.2},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6135006985","name":"Усть-Донецкое ГП","full":"Администрация Усть-Донецкого городского поселения","kind":"мун","odi":9,"filled":9,"pct":100.0,"unfilled":0,"upd":0,"km":7.6,"zone":"z100","prev":{"odi":3,"filled":2,"pct":66.67,"upd":1,"km":5.8},"d_odi":6,"d_filled":7,"d_pct":33.33,"d_upd":-1,"d_km":1.8,"stagnant":false},{"inn":"6135001031","name":"Усть-Донецкий район","full":"Администрация Усть-Донецкого района","kind":"мун","odi":390,"filled":390,"pct":100.0,"unfilled":0,"upd":0,"km":322.3,"zone":"z100","prev":{"odi":390,"filled":390,"pct":100.0,"upd":0,"km":322.3},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6136003842","name":"Целинский район","full":"Администрация Целинского района Ростовской области","kind":"мун","odi":245,"filled":209,"pct":85.31,"unfilled":36,"upd":0,"km":487.9,"zone":"z80","prev":{"odi":245,"filled":209,"pct":85.31,"upd":0,"km":487.9},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":true},{"inn":"6137008480","name":"Цимлянское ГП","full":"Администрация Цимлянского городского поселения Ростовской области","kind":"мун","odi":4,"filled":3,"pct":75.0,"unfilled":1,"upd":3,"km":26.9,"zone":"z50","prev":{"odi":4,"filled":3,"pct":75.0,"upd":3,"km":26.9},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":true},{"inn":"6137002930","name":"Цимлянский район","full":"Администрация Цимлянского района","kind":"мун","odi":143,"filled":143,"pct":100.0,"unfilled":0,"upd":0,"km":214.4,"zone":"z100","prev":{"odi":144,"filled":86,"pct":59.72,"upd":0,"km":214.5},"d_odi":-1,"d_filled":57,"d_pct":40.28,"d_upd":0,"d_km":-0.1,"stagnant":false},{"inn":"6138003277","name":"Чертковский район","full":"Администрация Чертковского района Ростовской области","kind":"мун","odi":102,"filled":102,"pct":100.0,"unfilled":0,"upd":0,"km":181.7,"zone":"z100","prev":{"odi":102,"filled":102,"pct":100.0,"upd":0,"km":181.7},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6138006694","name":"Шептуховское СП","full":"Администрация Шептуховского сельского поселения Ростовская область","kind":"мун","odi":13,"filled":13,"pct":100.0,"unfilled":0,"upd":0,"km":7.4,"zone":"z100","prev":{"odi":13,"filled":13,"pct":100.0,"upd":0,"km":7.4},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6142019400","name":"Шолоховское ГП (Белокалитвинский р-н)","full":"Администрация Шолоховского городского поселения Белокалитвинского района Ростовской области","kind":"мун","odi":19,"filled":19,"pct":100.0,"unfilled":0,"upd":0,"km":18.7,"zone":"z100","prev":{"odi":19,"filled":19,"pct":100.0,"upd":0,"km":18.7},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6139003671","name":"Шолоховский район","full":"Администрация Шолоховского района Ростовской области","kind":"мун","odi":95,"filled":95,"pct":100.0,"unfilled":0,"upd":0,"km":189.1,"zone":"z100","prev":{"odi":95,"filled":56,"pct":58.95,"upd":0,"km":189.1},"d_odi":0,"d_filled":39,"d_pct":41.05,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6138006750","name":"Щедровское СП","full":"АДМИНИСТРАЦИЯ МУНИЦИПАЛЬНОГО ОБРАЗОВАНИЯ \"ЩЕДРОВСКОЕ СЕЛЬСКОЕ ПОСЕЛЕНИЕ\"","kind":"мун","odi":2,"filled":2,"pct":100.0,"unfilled":0,"upd":0,"km":2.9,"zone":"z100","prev":{"odi":2,"filled":2,"pct":100.0,"upd":0,"km":2.9},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6102021346","name":"Щепкинское СП (Аксайский р-н)","full":"Администрация Щепкинского сельского поселения Аксайского района Ростовской области","kind":"мун","odi":1,"filled":1,"pct":100.0,"unfilled":0,"upd":1,"km":0.7,"zone":"z100","prev":{"odi":1,"filled":1,"pct":100.0,"upd":1,"km":0.7},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6150094023","name":"Новочеркасск · Департамент ЖКХ","full":"Департамент Жилищно-коммунального хозяйства города Новочеркасск Ростовская область","kind":"мун","odi":7,"filled":6,"pct":85.71,"unfilled":1,"upd":0,"km":143.6,"zone":"z80","prev":{"odi":7,"filled":6,"pct":85.71,"upd":0,"km":143.6},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":true},{"inn":"6164078938","name":"Ростов-на-Дону · Департамент автодорог","full":"Департамент автомобильных дорог и организации дорожного движение г. Ростова-на-Дону","kind":"мун","odi":763,"filled":763,"pct":100.0,"unfilled":0,"upd":0,"km":1205.0,"zone":"z100","prev":{"odi":670,"filled":616,"pct":91.94,"upd":0,"km":1197.8},"d_odi":93,"d_filled":147,"d_pct":8.06,"d_upd":0,"d_km":7.3,"stagnant":false},{"inn":"6128008854","name":"Ковринское СП (Пролетарский р-н)","full":"Ковринское сельское поселение Пролетарского района Ростовской области","kind":"мун","odi":2,"filled":0,"pct":0.0,"unfilled":2,"upd":2,"km":1.1,"zone":"z0","prev":{"odi":2,"filled":0,"pct":0.0,"upd":2,"km":1.1},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":true},{"inn":"6121003536","name":"Морозовский р-н · КУИ","full":"Комитет по управлению имуществом Администрации Морозовского района Ростовской области","kind":"мун","odi":3,"filled":1,"pct":33.33,"unfilled":2,"upd":1,"km":134.5,"zone":"z0","prev":{"odi":3,"filled":1,"pct":33.33,"upd":1,"km":134.5},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":true},{"inn":"6113010480","name":"Кагальницкий р-н · КУИ","full":"Комитет по управлению имуществом Кагальницкого района ростовской области","kind":"мун","odi":342,"filled":342,"pct":100.0,"unfilled":0,"upd":0,"km":365.4,"zone":"z100","prev":{"odi":342,"filled":342,"pct":100.0,"upd":0,"km":365.4},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6154107298","name":"Таганрог · МКУ «Благоустройство»","full":"Муниципальное Казенное Учреждение \"Благоустройство\"","kind":"мун","odi":646,"filled":646,"pct":100.0,"unfilled":0,"upd":0,"km":500.3,"zone":"z100","prev":{"odi":229,"filled":229,"pct":100.0,"upd":0,"km":358.9},"d_odi":417,"d_filled":417,"d_pct":0.0,"d_upd":0,"d_km":141.5,"stagnant":false},{"inn":"6121007795","name":"Морозовск · МКУ «УГХиС»","full":"Муниципальное казенное учреждение «Управление городского хозяйства и строительства»","kind":"мун","odi":82,"filled":82,"pct":100.0,"unfilled":0,"upd":0,"km":63.0,"zone":"z100","prev":{"odi":82,"filled":25,"pct":30.49,"upd":22,"km":49.8},"d_odi":0,"d_filled":57,"d_pct":69.51,"d_upd":-22,"d_km":13.2,"stagnant":false},{"inn":"6144020841","name":"Гуково · МКУ «Управление КС и ЖКХ»","full":"Муниципальное казенное учреждение города Гуково \"Управление капитального строительства и жилищно-коммунального хозяйства\" муниципального образования \"город Гуково\"","kind":"мун","odi":82,"filled":81,"pct":98.78,"unfilled":1,"upd":0,"km":105.5,"zone":"z80","prev":{"odi":82,"filled":81,"pct":98.78,"upd":0,"km":105.5},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":true},{"inn":"6155045140","name":"Шахты · МКУ «Департамент ГХ»","full":"Муниципальное Казенное Учреждение «Департамент городского хозяйства» г.Шахты","kind":"мун","odi":1242,"filled":1242,"pct":100.0,"unfilled":0,"upd":0,"km":808.5,"zone":"z100","prev":{"odi":1242,"filled":1242,"pct":100.0,"upd":0,"km":808.5},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6143068583","name":"Волгодонск · МКУ «Деп. стр-ва и ГХ»","full":"Муниципальное казенное учреждение «Департамент строительства и городского хозяйства» г. Волгодонска Ростовский области","kind":"мун","odi":63,"filled":63,"pct":100.0,"unfilled":0,"upd":0,"km":156.7,"zone":"z100","prev":{"odi":63,"filled":61,"pct":96.83,"upd":1,"km":156.7},"d_odi":0,"d_filled":2,"d_pct":3.17,"d_upd":-1,"d_km":0.0,"stagnant":false},{"inn":"6149020323","name":"Миллеровский р-н · МКУ «Проектный офис»","full":"МКУ «Проектный офис муниципального образования «Миллеровский район»","kind":"мун","odi":441,"filled":441,"pct":100.0,"unfilled":0,"upd":0,"km":383.4,"zone":"z100","prev":{"odi":441,"filled":441,"pct":100.0,"upd":0,"km":383.4},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6146002206","name":"Зверево · МКУ «УЖКХ»","full":"МКУ «УЖКХ» города Зверево Ростовской области","kind":"мун","odi":67,"filled":67,"pct":100.0,"unfilled":0,"upd":8,"km":56.4,"zone":"z100","prev":{"odi":66,"filled":66,"pct":100.0,"upd":26,"km":52.0},"d_odi":1,"d_filled":1,"d_pct":0.0,"d_upd":-18,"d_km":4.4,"stagnant":false},{"inn":"6111013528","name":"Зерноградский р-н · МКУ УАСиМХ","full":"Муниципальное казенное учреждение Зерноградского района \"Управление Архитектуры, Строительства и Муниципального Хозяйства\"","kind":"мун","odi":216,"filled":88,"pct":40.74,"unfilled":128,"upd":1,"km":328.4,"zone":"z0","prev":{"odi":216,"filled":88,"pct":40.74,"upd":1,"km":328.4},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":true},{"inn":"6140003010","name":"Азов · МКУ «Департамент ЖКХ»","full":"Муниципальное казенное учреждение города Азова \"Департамент жилищно-коммунального хозяйства\"","kind":"мун","odi":209,"filled":102,"pct":48.8,"unfilled":107,"upd":14,"km":150.6,"zone":"z0","prev":{"odi":209,"filled":102,"pct":48.8,"upd":14,"km":150.6},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":true},{"inn":"6151018177","name":"Новошахтинск · МКУ УГХ","full":"Муниципальное казенное учреждение города Новошахтинска «Управление городского хозяйства»","kind":"мун","odi":690,"filled":690,"pct":100.0,"unfilled":0,"upd":0,"km":531.9,"zone":"z100","prev":{"odi":691,"filled":50,"pct":7.24,"upd":61,"km":516.6},"d_odi":-1,"d_filled":640,"d_pct":92.76,"d_upd":-61,"d_km":15.2,"stagnant":false},{"inn":"6163053715","name":"Минтранс Ростовской области","full":"Министерство Транспорта Ростовской области","kind":"рег","odi":464,"filled":464,"pct":100.0,"unfilled":0,"upd":1,"km":7753.1,"zone":"z100","prev":{"odi":464,"filled":464,"pct":100.0,"upd":1,"km":7752.1},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":1.0,"stagnant":false},{"inn":"6147036529","name":"Каменск-Шахтинский · Деп. стр-ва и ЖКХ","full":"Муниципальное казенное учреждение «Департамент строительства и жилищно-коммунального хозяйства г.Каменск-Шахтинский»","kind":"мун","odi":1,"filled":1,"pct":100.0,"unfilled":0,"upd":0,"km":91.8,"zone":"z100","prev":{"odi":3,"filled":3,"pct":100.0,"upd":0,"km":91.8},"d_odi":-2,"d_filled":-2,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6145008100","name":"Донецк · Управление ЖКХ, транспорта и связи","full":"Муниципальное учреждение «Управление ЖКХ, транспорта и связи Администрации города Донецка»","kind":"мун","odi":178,"filled":178,"pct":100.0,"unfilled":0,"upd":0,"km":124.1,"zone":"z100","prev":{"odi":178,"filled":178,"pct":100.0,"upd":0,"km":124.1},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6105006890","name":"Верхнедонской р-н · отдел стр-ва и ЖКХ","full":"Отдел строительства и жилищно-коммунального хозяйства Верхнедонского района","kind":"мун","odi":339,"filled":339,"pct":100.0,"unfilled":0,"upd":1,"km":423.6,"zone":"z100","prev":{"odi":339,"filled":339,"pct":100.0,"upd":0,"km":424.7},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":1,"d_km":-1.1,"stagnant":false},{"inn":"7709827266","name":"ФГКУ Росгранстрой (Ростовский филиал)","full":"Ростовский филиал ФГКУ Росгранстрой","kind":"фед","odi":7,"filled":7,"pct":100.0,"unfilled":0,"upd":0,"km":4.8,"zone":"z100","prev":{"odi":6,"filled":6,"pct":100.0,"upd":0,"km":4.2},"d_odi":1,"d_filled":1,"d_pct":0.0,"d_upd":0,"d_km":0.6,"stagnant":false},{"inn":"7708503727","name":"РЖД · Северо-Кавказская дирекция","full":"Северо-Кавказская дирекция инфраструктуры структурное подразделение Центральной дирекции инфраструктуры – филиала ОАО «РЖД» (п-п)","kind":"проч","odi":2,"filled":2,"pct":100.0,"unfilled":0,"upd":0,"km":0.1,"zone":"z100","prev":{"odi":2,"filled":2,"pct":100.0,"upd":0,"km":0.1},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"6101033892","name":"Азовский р-н · УЖКиДХ","full":"Управление жилищно-коммунального и дорожного хозяйства администрации Азовского района","kind":"мун","odi":38,"filled":38,"pct":100.0,"unfilled":0,"upd":0,"km":141.6,"zone":"z100","prev":{"odi":37,"filled":37,"pct":100.0,"upd":0,"km":140.6},"d_odi":1,"d_filled":1,"d_pct":0.0,"d_upd":0,"d_km":1.0,"stagnant":false},{"inn":"6141019421","name":"Батайск · Управление ЖКХ","full":"Управление жилищно-коммунального хозяйства города Батайска Ростовская область","kind":"мун","odi":320,"filled":309,"pct":96.56,"unfilled":11,"upd":0,"km":266.3,"zone":"z80","prev":{"odi":320,"filled":309,"pct":96.56,"upd":0,"km":266.3},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":true},{"inn":"6132012853","name":"Семикаракорский р-н · Управление ЖКХ","full":"Управление Жкх Семикаракорского района","kind":"мун","odi":409,"filled":390,"pct":95.35,"unfilled":19,"upd":0,"km":323.2,"zone":"z80","prev":{"odi":409,"filled":390,"pct":95.35,"upd":0,"km":323.2},"d_odi":0,"d_filled":0,"d_pct":0.0,"d_upd":0,"d_km":0.0,"stagnant":true},{"inn":"6102021900","name":"Аксайский р-н · УКДХ","full":"Управление коммунального и дорожного хозяйства Администрации Аксайского района","kind":"мун","odi":60,"filled":59,"pct":98.33,"unfilled":1,"upd":0,"km":111.4,"zone":"z80","prev":{"odi":59,"filled":58,"pct":98.31,"upd":0,"km":111.4},"d_odi":1,"d_filled":1,"d_pct":0.03,"d_upd":0,"d_km":0.0,"stagnant":false},{"inn":"7717109981","name":"ФКУ Упрдор «Новороссия»","full":"Федеральное казенное учреждение \"Управление федеральных автомобильных дорог \"Новороссия\" Федерального дорожного агентства\"","kind":"фед","odi":63,"filled":63,"pct":100.0,"unfilled":0,"upd":0,"km":817.2,"zone":"z100","prev":{"odi":61,"filled":61,"pct":100.0,"upd":0,"km":779.9},"d_odi":2,"d_filled":2,"d_pct":0.0,"d_upd":0,"d_km":37.3,"stagnant":false}],"attention":{"red":["6123003556","6103003220","6125011930","6134005509","6111013528","6140003010","6149010660","6128008854","6121003536","6149010614","6114008928"],"stagnant":["6149010614","6114008928","6128008854","6103003220","6149010660","6121003536","6111013528","6140003010","6116004140","6142019375","6133002150","6107004023","6137008480","6136003842","6150094023","6132012853","6124001329","6141019421","6111981906","6144020841","6128004754"],"upd_top":["6123003556","6142019375","6140003010","6146002206","6119003088","6142019470","6103003220","6142005365"],"odi_drop":["6147036529","6137002930","6151018177"],"upd_grew":["6109001268","6105006890"],"new":["6129005768"],"unfilled_top":["6123003556","6103003220","6125011930","6134005509","6111013528","6142019375","6140003010","6133002150","6118005526","6149010660"],"improved":["6151018177","6121007795","6106002697","6118005526","6139003671","6137002930","6129000505","6135006985","6148005890","6119003088"],"odi_growth":["6154107298","6164078938","6112004759","6119003088","6106002697","6153023616","6109001268","6135006985"],"upd_reduced":["6151018177","6121007795","6146002206","6129000505","6135006985"]}};
+(function(){
+"use strict";
+if(!DATA){document.body.textContent='Нет данных: соберите дашборд через build.py';return}
+
+/* ---------- утилиты ---------- */
+const $=(s,r)=>(r||document).querySelector(s);
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+const nf=new Intl.NumberFormat('ru-RU');
+const n0=x=>nf.format(Math.round(x));
+const n1=x=>new Intl.NumberFormat('ru-RU',{minimumFractionDigits:1,maximumFractionDigits:1}).format(x);
+const pct1=x=>(x>=99.995?'100 %':n1(x)+' %');
+const sign=x=>x>0?'+':'';
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cur=DATA.cur, prev=DATA.prev;
+const byInn={};DATA.entities.forEach(e=>byInn[e.inn]=e);
+const A=DATA.attention;
+const Z={z100:{c:'var(--good)',ic:'✓',lab:'100 %'},
+         zmid:{c:'var(--warn)',ic:'▲',lab:'50–99 %'},
+         z0:{c:'var(--crit)',ic:'✕',lab:'менее 50 %'}};
+const zkey=z=>z==='z100'?'z100':(z==='z0'?'z0':'zmid');
+const zcount=zs=>({z100:zs.z100,zmid:zs.z80+zs.z50,z0:zs.z0});
+
+/* ---------- шапка ---------- */
+$('#kicker').textContent=DATA.source+' · '+DATA.region;
+const stamps=$('#stamps');
+{
+  const s1=el('span','stamp');s1.append('Срез: ',el('b',null,cur.label));stamps.append(s1);
+  if(prev){const s2=el('span','stamp');s2.append('Сравнение: ',el('b',null,prev.label),` (${DATA.days_between} дн.)`);stamps.append(s2);}
+  const s3=el('span','stamp');s3.append('Владельцев дорог: ',el('b',null,String(cur.owners)));stamps.append(s3);
+  const s4=el('span','stamp');s4.append('Собрано: ',el('b',null,DATA.generated));stamps.append(s4);
+}
+
+/* ---------- вкладки ---------- */
+const attCount=A.red.length+A.stagnant.length+A.odi_drop.length+A.upd_grew.length;
+const tabs=[
+  {id:'overview',lab:'Обзор'},
+  {id:'dynamics',lab:'Динамика'},
+  {id:'table',lab:'Владельцы'},
+  {id:'attention',lab:'Требует внимания',cnt:attCount},
+];
+const tablist=$('#tablist');
+tabs.forEach((t,i)=>{
+  const b=el('button','tab',null);
+  b.id='t-'+t.id;b.setAttribute('role','tab');
+  b.setAttribute('aria-selected',i===0?'true':'false');
+  b.setAttribute('aria-controls','p-'+t.id);
+  b.append(el('span',null,t.lab));
+  if(t.cnt)b.append(el('span','cnt',String(t.cnt)));
+  b.addEventListener('click',()=>activate(t.id));
+  tablist.append(b);
+});
+const animated={};
+function activate(id){
+  tabs.forEach(t=>{
+    $('#t-'+t.id).setAttribute('aria-selected',t.id===id?'true':'false');
+    $('#p-'+t.id).hidden=t.id!==id;
+  });
+  const p=$('#p-'+id);
+  if(!animated[id]){animated[id]=true;requestAnimationFrame(()=>requestAnimationFrame(()=>{p.classList.add('on');runBars(p);if(id==='overview')countUps();}));}
+  window.scrollTo({top:0,behavior:'instant'});
+}
+
+/* ---------- тултип ---------- */
+const tip=$('#tip');
+let tipRows=null;
+function tipShow(target,build){
+  tip.textContent='';build(tip);tip.classList.add('show');tip.setAttribute('aria-hidden','false');
+  place(target);
+}
+function place(target){
+  const r=target.getBoundingClientRect();
+  const tw=tip.offsetWidth,th=tip.offsetHeight;
+  let x=Math.min(Math.max(10,r.left+r.width*0.5-tw/2),innerWidth-tw-10);
+  let y=r.top-th-10;if(y<8)y=r.bottom+10;
+  tip.style.left=x+'px';tip.style.top=y+'px';
+}
+function tipHide(){tip.classList.remove('show');tip.setAttribute('aria-hidden','true')}
+function tipRow(box,k,v,keyColor){
+  const r=el('div','r');const kk=el('span','k');
+  if(keyColor){const i=el('i');i.style.background=keyColor;kk.append(i)}
+  kk.append(document.createTextNode(k));
+  const vv=el('span','v',v);r.append(kk,vv);box.append(r);return r;
+}
+function bindTip(node,build){
+  node.addEventListener('pointerenter',()=>tipShow(node,build));
+  node.addEventListener('pointerleave',tipHide);
+  node.addEventListener('focus',()=>tipShow(node,build));
+  node.addEventListener('blur',tipHide);
+  node.tabIndex=0;
+}
+function entityTip(e){
+  return box=>{
+    box.append(el('div','t',e.full));
+    tipRow(box,'Объектов (ОДИ)',n0(e.odi)+(e.prev?` (${sign(e.d_odi)}${n0(e.d_odi)})`:''));
+    tipRow(box,'Доп. атрибуты заполнены',n0(e.filled)+' · '+pct1(e.pct));
+    if(e.unfilled>0)tipRow(box,'Не заполнено',n0(e.unfilled));
+    tipRow(box,'Требуют актуализации',n0(e.upd)+(e.prev&&e.d_upd?` (${sign(e.d_upd)}${n0(e.d_upd)})`:''));
+    tipRow(box,'Протяжённость',n1(e.km)+' км');
+    if(e.prev)tipRow(box,'Заполненность '+prev.label,pct1(e.prev.pct));
+    if(e.stagnant)tipRow(box,'Динамика','нет изменений с '+prev.label,'var(--serious)');
+    if(e.new)tipRow(box,'Статус','новый участник','var(--good)');
+  };
+}
+
+/* ---------- KPI ---------- */
+function kpi(lab,valHTMLfn,delta,note,goodWhenUp){
+  const k=el('div','kpi reveal');k.append(el('div','lab',lab));
+  const v=el('div','val');k.append(v);valHTMLfn(v);
+  if(delta!=null){
+    const d=el('span','delta '+(delta>0?(goodWhenUp?'up':'down'):delta<0?(goodWhenUp?'down':'up'):'flat'));
+    d.textContent=(delta>0?'↑ +':delta<0?'↓ −':'· ')+ (typeof delta==='number'? (Math.abs(delta)%1?n1(Math.abs(delta)):n0(Math.abs(delta))):delta)+(prev?' с '+prev.label:'');
+    if(delta===0)d.textContent='без изменений';
+    k.append(d);
+  }
+  if(note)k.append(el('div','note',note));
+  return k;
+}
+const counts=[];
+function cval(v,target,suffix,dec){counts.push({v,target,suffix:suffix||'',dec:dec||0});v.textContent=(dec?n1(0):'0')+(suffix||'')}
+const kpis=$('#kpis');
+{
+  let i=0;const dstep=.07;
+  const mk=k=>{k.style.setProperty('--d',(i++*dstep)+'s');kpis.append(k)};
+  mk(kpi('Объектов дорог в системе',v=>cval(v,cur.odi),prev?cur.odi-prev.odi:null,null,true));
+  mk(kpi('Протяжённость учтённых дорог',v=>{cval(v,cur.km);v.append(el('small',null,' км'))},prev?+(cur.km-prev.km).toFixed(1):null,null,true));
+  mk(kpi('Заполненность доп. атрибутов',v=>cval(v,cur.wpct,' %',1),prev?+(cur.wpct-prev.wpct).toFixed(1):null,n0(cur.filled)+' из '+n0(cur.odi)+' объектов',true));
+  mk(kpi('Владельцев со 100 %',v=>{cval(v,zcount(cur.zones).z100);v.append(el('small',null,' из '+cur.owners))},prev?zcount(cur.zones).z100-zcount(prev.zones).z100:null,null,true));
+  mk(kpi('Требуют актуализации',v=>cval(v,cur.upd),prev?cur.upd-prev.upd:null,'объектов с устаревшими данными',false));
+}
+function countUps(){
+  counts.forEach(c=>{
+    if(reduced){c.v.firstChild.nodeValue=(c.dec?n1(c.target):n0(c.target))+c.suffix;return}
+    const t0=performance.now(),dur=900;
+    const step=t=>{
+      const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);
+      c.v.firstChild.nodeValue=(c.dec?n1(c.target*e):n0(c.target*e))+c.suffix;
+      if(p<1)requestAnimationFrame(step);
+    };requestAnimationFrame(step);
+  });
+}
+
+/* ---------- легенда зон ---------- */
+function zLegend(box){
+  Object.keys(Z).forEach(k=>{
+    const g=el('span','lg');const sw=el('span','sw');sw.style.background=Z[k].c;
+    g.append(sw,el('span','ic',Z[k].ic),document.createTextNode(Z[k].lab));box.append(g);
+  });
+}
+zLegend($('#zlegend'));
+
+/* ---------- стек зон ---------- */
+{
+  const box=$('#zones');
+  const rows=[];if(prev)rows.push({lab:prev.label,zs:zcount(prev.zones),owners:prev.owners});
+  rows.push({lab:cur.label,zs:zcount(cur.zones),owners:cur.owners});
+  rows.forEach((r,ri)=>{
+    const row=el('div','zrow');row.append(el('div','zlab',r.lab));
+    const tr=el('div','ztrack');
+    ['z100','zmid','z0'].forEach((k,si)=>{
+      const s=el('div','zseg');s.style.background=Z[k].c;
+      s.style.color=(k==='zmid')?'#0b0b0b':'#ffffff';
+      s.style.setProperty('--d',(0.15+ri*0.12+si*0.05)+'s');
+      s.dataset.grow=r.zs[k];s.style.flexGrow='0.001';
+      const share=r.zs[k]/r.owners;
+      if(share>0.075)s.append(el('span',null,String(r.zs[k])));
+      bindTip(s,box=>{
+        box.append(el('div','t','Срез '+r.lab));
+        tipRow(box,'Зона «'+Z[k].lab+'»',r.zs[k]+' из '+r.owners+' ('+n1(100*share)+' %)',Z[k].c);
+      });
+      tr.append(s);
+    });
+    row.append(tr);box.append(row);
+  });
+}
+
+/* ---------- бары ---------- */
+function barChart(box,items,opts){
+  const max=Math.max(...items.map(opts.value));
+  items.forEach((e,i)=>{
+    const row=el('div','brow');
+    const lab=el('div','blab');lab.append(document.createTextNode(opts.label(e)));
+    if(opts.sublabel){const sl=opts.sublabel(e);if(sl){lab.append(' ');lab.append(el('small',null,sl))}}
+    lab.title=opts.title?opts.title(e):'';
+    const tr=el('div','btrack');
+    const f=el('div','bfill');
+    if(opts.color)f.style.background=opts.color(e);
+    f.dataset.w=(100*opts.value(e)/max).toFixed(2);
+    f.style.setProperty('--d',(i*0.045)+'s');
+    const bv=el('span','bval');bv.style.setProperty('--d',(i*0.045)+'s');
+    bv.append(document.createTextNode(opts.fmt(opts.value(e))));
+    if(opts.extra){const x=opts.extra(e);if(x){bv.append(' ');bv.append(el('small',null,x))}}
+    tr.append(f,bv);
+    if(opts.tip)bindTip(tr,opts.tip(e));
+    row.append(lab,tr);box.append(row);
+  });
+}
+function runBars(scope){
+  scope.querySelectorAll('.bfill').forEach(f=>{f.style.width=f.dataset.w+'%'});
+  scope.querySelectorAll('.zseg').forEach(s=>{s.style.flexGrow=s.dataset.grow});
+  scope.querySelectorAll('.dconn').forEach(c=>{c.style.width=c.dataset.w+'%'});
+}
+
+/* незаполненные объекты */
+barChart($('#unfilled'),A.unfilled_top.map(i=>byInn[i]),{
+  label:e=>e.name,
+  sublabel:e=>pct1(e.pct)+(e.stagnant?' · стагнация':''),
+  title:e=>e.full,
+  value:e=>e.unfilled,
+  color:e=>'var(--blue)',
+  fmt:v=>n0(v),
+  extra:e=>'из '+n0(e.odi),
+  tip:entityTip,
+});
+
+/* ---------- сигналы на обзоре ---------- */
+{
+  const box=$('#flags');
+  const flags=[
+    {c:'var(--crit)',ic:'✕',b:A.red.length,t:'в красной зоне (<50 %)'},
+    {c:'var(--serious)',ic:'‖',b:A.stagnant.length,t:'без изменений за '+(DATA.days_between||'—')+' дн.'},
+    {c:'var(--warn)',ic:'↻',b:n0(cur.upd),t:'объектов ждут актуализации'},
+    {c:'var(--crit)',ic:'▼',b:A.odi_drop.length,t:'владельцев с уменьшением объектов'},
+    {c:'var(--good)',ic:'★',b:A.improved.length,t:'заметно улучшили заполненность'},
+  ];
+  flags.forEach(f=>{
+    const g=el('button','flag');g.style.setProperty('--c',f.c);
+    g.append(el('span','ic',f.ic),el('b',null,String(f.b)),document.createTextNode(' '+f.t));
+    g.addEventListener('click',()=>activate('attention'));
+    box.append(g);
+  });
+}
+
+/* ---------- гантели ---------- */
+$('#dumb-sub').textContent=prev?('Заполненность доп. атрибутов: '+prev.label+' → '+cur.label):'';
+{
+  const lg=$('#dlegend');
+  const g1=el('span','lg');const s1=el('span','sw');s1.style.cssText='background:var(--blue-dim);border-radius:50%;width:9px;height:9px';g1.append(s1,document.createTextNode(prev?prev.label:'ранее'));
+  const g2=el('span','lg');const s2=el('span','sw');s2.style.cssText='background:var(--blue);border-radius:50%;width:11px;height:11px';g2.append(s2,document.createTextNode(cur.label));
+  lg.append(g1,g2);
+}
+{
+  const box=$('#dumbbells');
+  const items=A.improved.map(i=>byInn[i]);
+  items.forEach((e,i)=>{
+    const row=el('div','drow');
+    const lab=el('div','blab dlab');lab.textContent=e.name;lab.title=e.full;
+    const tr=el('div','dtrack');
+    tr.append(el('div','drail'));
+    const a=e.prev.pct,b=e.pct;
+    const scale=v=>Math.min(v,100)*0.84; // до 84%, справа место под подпись
+    const conn=el('div','dconn');conn.style.left=scale(a)+'%';conn.dataset.w=(scale(b)-scale(a)).toFixed(2);conn.style.setProperty('--d',(i*0.06)+'s');
+    const d1=el('div','dot a');d1.style.left=scale(a)+'%';d1.style.setProperty('--d',(i*0.06)+'s');
+    const d2=el('div','dot b');d2.style.left=scale(b)+'%';d2.style.setProperty('--d',(i*0.06)+'s');
+    const end=el('span','dend',pct1(b));end.style.left=scale(b)+'%';end.style.setProperty('--d',(i*0.06)+'s');
+    tr.append(conn,d1,d2,end);
+    bindTip(tr,box2=>{
+      box2.append(el('div','t',e.full));
+      tipRow(box2,prev.label,pct1(a),'var(--blue-dim)');
+      tipRow(box2,cur.label,pct1(b),'var(--blue)');
+      tipRow(box2,'Рост','+'+n1(e.d_pct)+' п.п.');
+      tipRow(box2,'Объектов',n0(e.odi));
+    });
+    const dd=el('div','ddelta','+'+n1(e.d_pct)+' п.п.');
+    row.append(lab,tr,dd);box.append(row);
+  });
+}
+
+/* прирост объектов */
+$('#growth-sub').textContent=prev?('Сколько дорог добавили в систему с '+prev.label):'';
+barChart($('#growth'),A.odi_growth.map(i=>byInn[i]),{
+  label:e=>e.name,
+  sublabel:e=>e.d_km>1?('+'+n1(e.d_km)+' км'):null,
+  title:e=>e.full,
+  value:e=>e.d_odi,
+  color:()=>'var(--blue)',
+  fmt:v=>'+'+n0(v),
+  extra:e=>'→ '+n0(e.odi),
+  tip:entityTip,
+});
+
+/* ---------- хронология (>=3 срезов) ---------- */
+if(DATA.history.length>=3){
+  $('#history-card').hidden=false;
+  const H=DATA.history;
+  const mkLine=(title,vals,fmt)=>{
+    const w=440,h=150,pl=8,pr=54,pt=18,pb=22;
+    const min=Math.min(...vals),max=Math.max(...vals),span=(max-min)||1;
+    const X=i=>pl+(w-pl-pr)*(H.length===1?0.5:i/(H.length-1));
+    const Y=v=>pt+(h-pt-pb)*(1-(v-min)/span);
+    const pts=vals.map((v,i)=>[X(i),Y(v)]);
+    const path=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+    const area=path+` L ${pts[pts.length-1][0].toFixed(1)} ${h-pb} L ${pts[0][0].toFixed(1)} ${h-pb} Z`;
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.setAttribute('class','spark');
+    svg.innerHTML=`<text x="${pl}" y="12">${title}</text>`+
+      `<line class="gr" x1="${pl}" y1="${h-pb}" x2="${w-pr}" y2="${h-pb}"/>`+
+      `<path class="ar" d="${area}"/><path class="ln" d="${path}"/>`+
+      pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--blue)" stroke="var(--surface)" stroke-width="2"/>`).join('')+
+      pts.map((p,i)=>`<text x="${p[0]}" y="${h-7}" text-anchor="middle">${H[i].label.slice(0,5)}</text>`).join('')+
+      `<text class="end" x="${pts[pts.length-1][0]+8}" y="${pts[pts.length-1][1]+4}">${fmt(vals[vals.length-1])}</text>`;
+    return svg;
+  };
+  $('#history').append(
+    mkLine('Заполненность, %',H.map(x=>x.wpct),v=>n1(v)+' %'),
+    mkLine('Объектов в системе',H.map(x=>x.odi),v=>n0(v))
+  );
+}
+
+/* ---------- таблица ---------- */
+$('#tbl-title').textContent='Все владельцы — '+cur.owners;
+const KINDS={'мун':'муницип.','рег':'регион.','фед':'федер.','проч':'прочее'};
+const cols=[
+  {k:'name',lab:'Владелец',sort:(a,b)=>a.name.localeCompare(b.name,'ru')},
+  {k:'pct',lab:'Заполненность',sort:(a,b)=>a.pct-b.pct},
+  {k:'d_pct',lab:'Δ п.п.',sort:(a,b)=>(a.d_pct||0)-(b.d_pct||0)},
+  {k:'odi',lab:'Объекты',sort:(a,b)=>a.odi-b.odi},
+  {k:'unfilled',lab:'Не заполнено',sort:(a,b)=>a.unfilled-b.unfilled},
+  {k:'upd',lab:'Актуализация',sort:(a,b)=>a.upd-b.upd},
+  {k:'km',lab:'Км',sort:(a,b)=>a.km-b.km},
+];
+let sortKey='pct',sortDir=1,filterZone='all',q='';
+const thead=$('#tbl thead'),tbody=$('#tbl tbody');
+{
+  const tr=el('tr');
+  cols.forEach(c=>{
+    const th=el('th','sortable');th.tabIndex=0;th.setAttribute('scope','col');
+    th.append(document.createTextNode(c.lab),el('span','arr',''));
+    const go=()=>{if(sortKey===c.k)sortDir*=-1;else{sortKey=c.k;sortDir=1}renderRows()};
+    th.addEventListener('click',go);
+    th.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+    th.dataset.k=c.k;tr.append(th);
+  });
+  thead.append(tr);
+}
+{
+  const box=$('#tbl-controls');
+  const mkChip=(id,lab,ic,c)=>{
+    const b=el('button','chip');b.setAttribute('aria-pressed',id==='all'?'true':'false');
+    if(ic){const i=el('span','ic',ic);i.style.color=c;b.append(i)}
+    b.append(document.createTextNode(lab));
+    b.addEventListener('click',()=>{filterZone=id;box.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');renderRows()});
+    return b;
+  };
+  box.append(mkChip('all','Все'));
+  box.append(mkChip('z0','< 50 %','✕','var(--crit)'));
+  box.append(mkChip('zmid','50–99 %','▲','var(--warn)'));
+  box.append(mkChip('z100','100 %','✓','var(--good)'));
+  box.append(mkChip('upd','С актуализацией','↻','var(--warn)'));
+  box.append(mkChip('stag','Стагнация','‖','var(--serious)'));
+  const s=el('div','search');const inp=el('input');inp.type='search';inp.placeholder='Поиск владельца…';
+  inp.addEventListener('input',()=>{q=inp.value.trim().toLowerCase();renderRows()});
+  s.append(inp);box.append(s);
+}
+function renderRows(){
+  thead.querySelectorAll('th').forEach(th=>{
+    th.querySelector('.arr').textContent=th.dataset.k===sortKey?(sortDir>0?'▲':'▼'):'';
+    th.setAttribute('aria-sort',th.dataset.k===sortKey?(sortDir>0?'ascending':'descending'):'none');
+  });
+  const col=cols.find(c=>c.k===sortKey);
+  let rows=DATA.entities.slice().sort((a,b)=>sortDir*col.sort(a,b));
+  if(filterZone==='upd')rows=rows.filter(e=>e.upd>0);
+  else if(filterZone==='stag')rows=rows.filter(e=>e.stagnant);
+  else if(filterZone!=='all')rows=rows.filter(e=>zkey(e.zone)===filterZone);
+  if(q)rows=rows.filter(e=>(e.name+' '+e.full).toLowerCase().includes(q));
+  tbody.textContent='';
+  rows.forEach(e=>{
+    const tr=el('tr');
+    const td1=el('td');td1.title=e.full;td1.append(document.createTextNode(e.name));
+    if(e.kind!=='мун')td1.append(el('span','tag',KINDS[e.kind]));
+    if(e.new)td1.append(el('span','tag','новый'));
+    if(e.stagnant)td1.append(el('span','tag','‖ стагнация'));
+    tr.append(td1);
+    const zk=zkey(e.zone);
+    const td2=el('td');
+    const zc=el('span','zchip');zc.style.color=Z[zk].c;
+    zc.append(el('span','ic',Z[zk].ic),document.createTextNode(pct1(e.pct)));
+    const m=el('span','meter');const mi=el('i');mi.style.width=Math.max(2,e.pct)+'%';mi.style.background=Z[zk].c;m.append(mi);
+    td2.append(zc,m);tr.append(td2);
+    const td3=el('td');
+    if(e.prev==null)td3.append(el('span','dzero','—'));
+    else if(Math.abs(e.d_pct)<0.05)td3.append(el('span','dzero','0'));
+    else td3.append(el('span',e.d_pct>0?'dpos':'dneg',sign(e.d_pct)+n1(e.d_pct)));
+    tr.append(td3);
+    const td4=el('td',null,n0(e.odi));
+    if(e.prev&&e.d_odi){const s=el('span',e.d_odi>0?'dpos':'dneg',' '+sign(e.d_odi)+n0(e.d_odi));td4.append(s)}
+    tr.append(td4);
+    tr.append(el('td',null,e.unfilled?n0(e.unfilled):'—'));
+    const td6=el('td',null,e.upd?n0(e.upd):(e.prev&&e.d_upd?'0':'—'));
+    if(e.prev&&e.d_upd){const s=el('span',e.d_upd<0?'dpos':'dneg',' '+sign(e.d_upd)+n0(e.d_upd));td6.append(s)}
+    tr.append(td6);
+    tr.append(el('td',null,n1(e.km)));
+    bindTip(tr,entityTip(e));
+    tbody.append(tr);
+  });
+}
+renderRows();
+
+/* ---------- требует внимания ---------- */
+{
+  const box=$('#attention');
+  function card(color,ic,title,bigTxt,bigSmall,desc,items,moreTxt,d){
+    const c=el('div','att reveal');c.style.setProperty('--c',color);c.style.setProperty('--d',(d||0)+'s');
+    const h=el('h3');h.append(el('span','ic',ic),document.createTextNode(title));c.append(h);
+    const b=el('div','big',bigTxt);if(bigSmall)b.append(el('small',null,' '+bigSmall));c.append(b);
+    if(desc)c.append(el('div','desc',desc));
+    if(items&&items.length){
+      const ul=el('ul');
+      items.forEach(([n,v,vs])=>{
+        const li=el('li');li.append(el('span','n',n));
+        const vv=el('span','v',v);if(vs)vv.append(el('small',null,' '+vs));li.append(vv);ul.append(li);
+      });
+      c.append(ul);
+    }
+    if(moreTxt)c.append(el('div','more',moreTxt));
+    box.append(c);return c;
+  }
+  const red=A.red.map(i=>byInn[i]);
+  card('var(--crit)','✕','Красная зона — менее 50 %',String(red.length),'владельцев',
+    'Наибольший объём незаполненных объектов. ' + (prev?('Было '+zcount(prev.zones).z0+' на '+prev.label+'.'):''),
+    red.slice(0,8).map(e=>[e.name,pct1(e.pct),'· '+n0(e.unfilled)+' незаполн.']),
+    red.length>8?('и ещё '+(red.length-8)+' — см. вкладку «Владельцы»'):null,0);
+  const st=A.stagnant.map(i=>byInn[i]);
+  card('var(--serious)','‖','Стагнация',String(st.length),'владельцев',
+    'Ни одного изменения с '+(prev?prev.label:'—')+' ('+(DATA.days_between||'—')+' дн.): не внесено и не заполнено ничего.',
+    st.slice(0,8).map(e=>[e.name,pct1(e.pct),'· '+n0(e.odi)+' объектов']),
+    st.length>8?('и ещё '+(st.length-8)):null,.06);
+  const upd=A.upd_top.map(i=>byInn[i]);
+  card('var(--warn)','↻','Очередь на актуализацию',n0(cur.upd),'объектов',
+    (prev?('Изменение с '+prev.label+': '+sign(cur.upd-prev.upd)+n0(cur.upd-prev.upd)+'. '):'')+
+    (upd[0]?('Крупнейшая очередь — '+upd[0].name+': '+Math.round(100*upd[0].upd/cur.upd)+' % всей области.'):''),
+    upd.map(e=>[e.name,n0(e.upd),(e.prev&&e.d_upd)?('('+sign(e.d_upd)+n0(e.d_upd)+')'):'']),
+    A.upd_grew.length?('Выросла очередь: '+A.upd_grew.map(i=>byInn[i].name).join(', ')):'Новых очередей не появилось',.12);
+  const drop=A.odi_drop.map(i=>byInn[i]);
+  card('var(--crit)','▼','Объекты исчезали из системы',String(drop.length),'владельцев',
+    'Количество внесённых объектов уменьшилось — проверьте, не удалены ли данные.',
+    drop.map(e=>[e.name,n0(e.prev.odi)+' → '+n0(e.odi),'']),
+    null,.18);
+  const imp=A.improved.slice(0,3).map(i=>byInn[i]);
+  const news=A.new.map(i=>byInn[i]);
+  const updRed=A.upd_reduced.map(i=>byInn[i]).filter(e=>e.d_upd<0).slice(0,1);
+  card('var(--good)','★','Хорошие новости',String(A.improved.length),'улучшили заполненность',
+    prev?('Область прибавила '+n1(cur.wpct-prev.wpct)+' п.п. за '+DATA.days_between+' дней.'):'',
+    [
+      ...imp.map(e=>[e.name,'+'+n1(e.d_pct)+' п.п.','→ '+pct1(e.pct)]),
+      ...updRed.map(e=>[e.name+' — сокращена очередь',sign(e.d_upd)+n0(e.d_upd),'актуализация']),
+      ...news.map(e=>[e.name+' — новый участник','+'+n0(e.odi),'объект(ов)']),
+    ],null,.24);
+}
+
+/* ---------- футер ---------- */
+$('#src').textContent='Источник: сводный отчёт ГИС по муниципальным образованиям, '+DATA.source+'. Срезы: '+DATA.labels.join(', ')+'. Обновлено: '+DATA.generated+'.';
+{
+  const s=DATA.entities.reduce((a,e)=>(a.odi+=e.odi,a.f+=e.filled,a.u+=e.upd,a.km+=e.km,a),{odi:0,f:0,u:0,km:0});
+  const ok=s.odi===cur.odi&&s.f===cur.filled&&s.u===cur.upd&&Math.abs(s.km-cur.km)<1;
+  $('#check').innerHTML='';
+  $('#check').append(ok?Object.assign(el('span','ok'),{textContent:'Контрольные суммы сходятся ✓'}):Object.assign(el('span'),{textContent:'⚠ Проверьте данные: контрольные суммы разошлись'}));
+  if(!ok)console.warn('checksum mismatch',s,cur);
+}
+
+/* ---------- старт ---------- */
+activate('overview');
+})();
+</script>
+</body>
+</html>
